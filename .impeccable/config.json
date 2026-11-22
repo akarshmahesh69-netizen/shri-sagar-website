@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/home/Hero.tsx"
+        ],
+        "createdAt": "2026-11-20T08:30:31.368Z",
+        "reason": "Claude: src is spread from next/image getImageProps; browser check showed currentSrc = front-landscape/front-portrait"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/home/TwoFloors.tsx"
+        ],
+        "createdAt": "2026-11-20T15:35:56.899Z",
+        "reason": "Claude: src is spread from next/image getImageProps (same pattern verified in Hero)"
+      }
+    ]
+  }
+}
