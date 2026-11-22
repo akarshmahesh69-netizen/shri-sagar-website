@@ -70,16 +70,16 @@ export const business = {
 
   /** Owner statement, 2026-11-20. Shown in the hero and the drive section. */
   tollNote: {
-    value: "Before the airport toll",
-    status: "PROVISIONAL",
-    source: "Owner, 2026-11-20: the restaurant comes before the first toll on the road to the airport.",
+    value: "Before the first airport toll",
+    status: "VERIFIED",
+    source: "Owner, 2026-11-20, reconfirmed 2026-11-22: the restaurant comes before the first toll on the road to the airport.",
   } satisfies Verified<string>,
 
   /** Owner statement, 2026-11-20. Washrooms and flight packing are offered but the owner asked not to advertise them. */
   parking: {
     value: true,
-    status: "PROVISIONAL",
-    source: "Owner, 2026-11-20: parking is available.",
+    status: "VERIFIED",
+    source: "Owner, 2026-11-20, reconfirmed 2026-11-22: parking is available.",
   } satisfies Verified<boolean>,
 
   geo: {

@@ -1,58 +1,88 @@
-"use client";
-
-import { useState } from "react";
 import { business, telHref } from "@/data/business";
-import { reviews } from "@/data/reviews";
 import { Button } from "@/components/ui/Button";
+import { OpenStatus } from "@/components/layout/BrandMark";
 
-function Stars({ n }: { n: number }) {
+function Stars({ value }: { value: number }) {
   return (
-    <span className="inline-flex gap-0.5 text-terracotta" aria-label={`${n} out of 5 stars`} role="img">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <svg key={i} width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill={i < n ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6">
-          <path d="m12 3 2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.3 6.3 20.4l1.2-6.3L2.8 9.7l6.4-.8L12 3Z" />
-        </svg>
-      ))}
+    <span className="inline-flex gap-0.5 text-terracotta" aria-hidden="true">
+      {Array.from({ length: 5 }).map((_, i) => {
+        const fill = Math.max(0, Math.min(1, value - i));
+        return (
+          <svg key={i} width="18" height="18" viewBox="0 0 24 24">
+            <defs>
+              <linearGradient id={`vs${i}`}>
+                <stop offset={`${fill * 100}%`} stopColor="currentColor" />
+                <stop offset={`${fill * 100}%`} stopColor="transparent" />
+              </linearGradient>
+            </defs>
+            <path d="m12 3 2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.3 6.3 20.4l1.2-6.3L2.8 9.7l6.4-.8L12 3Z" fill={`url(#vs${i})`} stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        );
+      })}
     </span>
   );
 }
 
-/** Everything needed to visit, on one screen: rating, a few reviews, address, hours, map and actions. */
+function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-full bg-charcoal text-yellow shrink-0" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="leading-snug pt-1.5">{children}</span>
+    </li>
+  );
+}
+
+const ic = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+/** Where we are and how to get here: landmark, parking, hours, rating, map. Fits one screen on desktop. */
 export function Visit() {
-  const [mapOn, setMapOn] = useState(false);
-  const r = business.rating.value;
   const a = business.address.value;
+  const r = business.rating.value.value;
 
   return (
-    <section id="visit" className="bg-cream-deep text-charcoal on-cream section" aria-labelledby="visit-title">
-      <div className="container grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+    <section id="visit" className="bg-cream-deep text-charcoal on-cream py-14 lg:py-0 lg:pt-[72px] lg:min-h-[100svh] lg:flex lg:items-center" aria-labelledby="visit-title">
+      <div className="container w-full grid gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-12 lg:items-center lg:py-12">
         <div>
-          <h2 id="visit-title" className="display display-lg max-w-[12ch]">
-            Your Next Stop Awaits.
+          <h2
+            id="visit-title"
+            className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.02] pb-1 text-[clamp(2rem,1.3rem+3vw,4rem)] max-w-[13ch]"
+          >
+            On Your Way to the Airport.
           </h2>
 
-          <dl className="mt-10 grid gap-6 sm:grid-cols-2">
-            <div>
-              <dt className="text-sm text-charcoal/70">Address</dt>
-              <dd className="mt-1 font-semibold leading-relaxed">
-                {a.roadHint}
-                <br />
-                {a.locality}, {a.city} {a.postalCode}
-                <br />
-                <span className="text-charcoal/70 font-normal text-sm">Plus code {a.plusCode}</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-charcoal/70">Hours</dt>
-              <dd className="mt-1 font-semibold">
-                {business.hours.value.days}
-                <br />
-                {business.hours.value.display}
-              </dd>
-            </div>
-          </dl>
+          <ul className="mt-6 grid gap-3.5 text-[1.05rem]">
+            <Fact icon={<svg {...ic}><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" /></svg>}>
+              <strong>Before the first airport toll</strong>
+              <br />
+              <span className="text-charcoal/75">{a.roadHint}, {a.locality}, {a.city} {a.postalCode}</span>
+            </Fact>
+            {business.parking.value && (
+              <Fact icon={<svg {...ic}><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M10 17V7h3a3 3 0 0 1 0 6h-3" /></svg>}>
+                <strong>Parking available</strong>
+              </Fact>
+            )}
+            <Fact icon={<svg {...ic}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>}>
+              <strong>{business.hours.value.days}, <span className="whitespace-nowrap">{business.hours.value.display}</span></strong>
+              <br />
+              <OpenStatus className="text-sm text-charcoal/75" />
+            </Fact>
+          </ul>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            href={business.links.googleReviews}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-3 rounded-full bg-cream px-4 py-2 hover:bg-white transition-colors"
+            aria-label={`Rated ${r} out of 5 on Google. Read reviews on Google Maps.`}
+          >
+            <span className="font-display font-extrabold text-2xl leading-none">{r.toFixed(1)}</span>
+            <Stars value={r} />
+            <span className="text-sm text-charcoal/75">on Google</span>
+          </a>
+
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button href={business.links.directions} variant="dark" arrow>
               Get Directions
             </Button>
@@ -60,56 +90,17 @@ export function Visit() {
               Call {business.phone.value.display}
             </Button>
           </div>
-
-          <div className="mt-10 relative rounded-3xl overflow-hidden bg-charcoal/5 aspect-[16/10]">
-            {mapOn ? (
-              <iframe
-                title="Map showing Shri Sagar Xpress"
-                src={business.links.mapEmbed}
-                className="absolute inset-0 w-full h-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            ) : (
-              <button type="button" onClick={() => setMapOn(true)} className="absolute inset-0 w-full h-full grid place-items-center text-center p-6 hover:bg-charcoal/5 transition-colors">
-                <span>
-                  <span className="block font-display font-bold text-xl">Show the map</span>
-                  <span className="block text-sm text-charcoal/70 mt-1">Loads Google Maps only when you ask.</span>
-                </span>
-              </button>
-            )}
-          </div>
         </div>
 
-        <div>
-          <div className="flex items-end gap-4">
-            <p className="font-display font-extrabold text-6xl leading-none">{r.value.toFixed(1)}</p>
-            <div className="pb-1">
-              <Stars n={Math.round(r.value)} />
-              <p className="text-sm text-charcoal/70 mt-1">
-                Google rating, seen {new Date(r.checkedOn).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
-              </p>
-            </div>
-          </div>
-
-          <ul className="mt-8 grid gap-4" aria-label="Guest reviews from Google">
-            {reviews.slice(0, 3).map((rv) => (
-              <li key={rv.id} className="rounded-3xl bg-cream p-6">
-                <Stars n={rv.rating} />
-                <blockquote className="mt-3 text-charcoal/85 leading-relaxed">“{rv.excerpt}”</blockquote>
-                <p className="mt-3 text-sm text-charcoal/70">
-                  <span className="font-semibold text-charcoal">{rv.name}</span>, {rv.when}
-                </p>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6">
-            <Button href={business.links.googleReviews} variant="outline" onLight size="sm" arrow>
-              Read all reviews on Google
-            </Button>
-          </div>
+        <div className="relative rounded-3xl overflow-hidden bg-charcoal/5 aspect-[4/3] lg:aspect-auto lg:h-[min(72svh,640px)] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
+          <iframe
+            title="Map showing Shri Sagar Xpress on Airport Road"
+            src={business.links.mapEmbed}
+            className="absolute inset-0 w-full h-full border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
       </div>
     </section>
