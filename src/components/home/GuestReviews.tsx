@@ -7,7 +7,7 @@ import { business } from "@/data/business";
 const picks: { id: string; img: ImageAsset }[] = [
   { id: "aravind", img: images.idliChutneys },
   { id: "adhoksh", img: images.firstBoothsPlateWall },
-  { id: "rishab", img: images.masalaDosaRoll },
+  { id: "rishab", img: images.dosaCrisp },
 ];
 
 const items = picks

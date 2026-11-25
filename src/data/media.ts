@@ -88,6 +88,7 @@ export const images = {
 
   // Food
   morningTable: i("food/morning-idli-dosa-coffee.webp", "Idli and podi idli on banana leaves with chutneys and sambar, an open masala dosa with butter, and two steel cups of hot coffee", 1448, 1086, "Supplied by the owner, 2026-11-20", "food", { dish: "Idli" }),
+  paneerKoftaKadai: i("food/paneer-kofta-kadai.webp", "Paneer Kofta in a copper kadai with a swirl of cream", 640, 600, "Crop of the owner-supplied dinner table photo (night-dinner-table.webp), 2026-11-25", "food", { dish: "Paneer Kofta" }),
   nightTable: i("food/night-dinner-table.webp", "Dinner spread: butter garlic mushroom, paneer kofta in a copper kadai, mushroom chilli, vegetable fried rice and hakka noodles", 1448, 1086, "Supplied by the owner, 2026-11-20", "food", { dish: "Paneer Kofta" }),
   eveningChaatTable: i("food/evening-chaat-table.webp", "Chutney poured over a Raj Kachori, with dahi puri and a tall kesar faluda on the table", 1448, 1086, "Supplied by the owner, 2026-11-20", "food", { dish: "Raj Kachori" }),
   afternoonPaneerBreads: i("food/afternoon-paneer-breads.webp", "Paneer butter masala in a kadai with aloo paratha, roti and naan in steel baskets, in afternoon sunlight", 1448, 1086, "Supplied by the owner, 2026-11-20", "food", { dish: "Paneer Butter Masala" }),
