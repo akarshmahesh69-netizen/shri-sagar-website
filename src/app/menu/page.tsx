@@ -7,14 +7,14 @@ import { images } from "@/data/media";
 export const metadata: Metadata = {
   title: "Menu",
   description:
-    "South Indian, North Indian, chaat, Chinese, drinks and desserts at Shri Sagar Xpress near Bengaluru Airport. Separate menus and prices on each floor: fast food on the ground floor, dine-in on the first floor.",
+    "Full menu with prices at Shri Sagar Xpress, pure veg near Bengaluru Airport: dosa, idli, chaat, Chinese, North Indian curries, parathas, falooda and desserts. Ground floor serves everything except North Indian; first floor serves the full menu.",
   alternates: { canonical: "/menu" },
 };
 
 export default function MenuPage() {
   return (
     <>
-      <PageHero image={images.dosaCrisp} title="What’s Your Craving Today?" lede="Two floors, two menus. Fast food at the counter downstairs, a separate dine-in menu at your table upstairs.">
+      <PageHero image={images.dosaCrisp} title="What’s Your Craving Today?" lede="Fast food downstairs, dine-in upstairs. North Indian is served on the first floor.">
         <div className="flex flex-wrap gap-2 text-cream">
           <FloorChip floor="ground" />
           <FloorChip floor="first" />
