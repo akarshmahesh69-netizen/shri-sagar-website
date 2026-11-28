@@ -39,7 +39,7 @@ export const business = {
   phone: {
     value: { display: "080885 28755", e164: "+918088528755" },
     status: "VERIFIED",
-    source: "Google Business Profile, checked 2026-11-15.",
+    source: "Google Business Profile, checked 2026-11-15 and again 2026-11-29 (Maps listing shows 080885 28755).",
   } satisfies Verified<{ display: string; e164: string }>,
 
   email: { value: null, status: "UNAVAILABLE", source: "Not supplied." } satisfies Verified<null>,
