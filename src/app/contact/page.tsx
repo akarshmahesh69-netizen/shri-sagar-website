@@ -13,10 +13,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-function Unavailable({ children }: { children: React.ReactNode }) {
-  return <span className="text-charcoal/50 italic">{children}</span>;
-}
-
 export default function ContactPage() {
   const a = business.address.value;
   return (
@@ -41,8 +37,12 @@ export default function ContactPage() {
                 <dd className="mt-1 font-semibold leading-relaxed">
                   {business.name}
                   <br />
-                  {a.street ?? <Unavailable>Street line to be confirmed</Unavailable>}
-                  <br />
+                  {a.street && (
+                    <>
+                      {a.street}
+                      <br />
+                    </>
+                  )}
                   {a.roadHint}
                   <br />
                   {a.locality}, {a.city}, {a.region} {a.postalCode}
@@ -67,14 +67,6 @@ export default function ContactPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-charcoal/70">Email</dt>
-                <dd className="mt-1 font-semibold">{business.email.value ?? <Unavailable>Not available yet</Unavailable>}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-charcoal/70">Online ordering</dt>
-                <dd className="mt-1 font-semibold">{business.links.ordering ?? <Unavailable>Not available yet. Call to ask.</Unavailable>}</dd>
-              </div>
-              <div>
                 <dt className="text-sm text-charcoal/70">Instagram</dt>
                 <dd className="mt-1 font-semibold">
                   <a href={business.links.instagram} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -83,6 +75,14 @@ export default function ContactPage() {
                 </dd>
               </div>
             </dl>
+
+            <div className="rounded-3xl bg-charcoal text-cream p-6 md:p-8 flex flex-wrap items-center justify-between gap-5">
+              <div>
+                <p className="text-shine [--shine-a:#fdc72d] [--shine-b:#fff4d6] font-display font-extrabold text-2xl md:text-3xl tracking-tight pb-1">Call us.</p>
+                <p className="mt-1 text-cream/80">Questions about the menu, timings or your visit? We&rsquo;re a call away.</p>
+              </div>
+              <Button href={telHref}>Call {business.phone.value.display}</Button>
+            </div>
 
             <div className="rounded-3xl bg-cream-deep p-6 md:p-8">
               <p className="font-display font-bold text-xl">Inside the building</p>

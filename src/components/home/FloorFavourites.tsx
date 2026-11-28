@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { favourites, tables, TABLE_W, TABLE_H, type Pick } from "@/data/favourites";
 import { business } from "@/data/business";
 import { gsap, useGSAP, MQ, ScrollTrigger } from "@/lib/gsap";
-import { Button } from "@/components/ui/Button";
 
 type FloorKey = "ground" | "first";
 
@@ -51,7 +50,12 @@ export function FloorFavourites() {
         gsap.set(wrap, { overflow: "hidden", scrollSnapType: "none" });
         gsap.set(shots, { scale: 1 });
 
-        const offset = (i: number) => panels[i].offsetLeft - panels[0].offsetLeft;
+        // Never slide past the end: the last dish stops flush with the right margin.
+        const offset = (i: number) => {
+          const last = panels[panels.length - 1];
+          const end = last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(track).paddingRight) - wrap.clientWidth;
+          return Math.min(panels[i].offsetLeft - panels[0].offsetLeft, end);
+        };
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -132,7 +136,7 @@ export function FloorFavourites() {
         </div>
 
         <div className="fav-wrap flex-1 min-h-0 mt-4 lg:mt-5 overflow-x-auto [scrollbar-width:none] snap-x snap-mandatory scroll-pl-[max(1rem,calc((100vw-84rem)/2))]">
-          <ol className="fav-track flex h-full gap-5 lg:gap-10 pl-[max(1rem,calc((100vw-84rem)/2))] pr-[20vw] will-change-transform">
+          <ol className="fav-track flex h-full gap-5 lg:gap-10 pl-[max(1rem,calc((100vw-84rem)/2))] pr-[max(1rem,calc((100vw-84rem)/2))] will-change-transform">
             {picks.map((d, i) => {
               const z = zoomTo(d.box);
               const t = tables[d.table];
@@ -162,11 +166,6 @@ export function FloorFavourites() {
                 </li>
               );
             })}
-            <li className="shrink-0 snap-start flex items-center">
-              <Button href="/menu" variant="dark" arrow>
-                See the full menu
-              </Button>
-            </li>
           </ol>
         </div>
       </div>

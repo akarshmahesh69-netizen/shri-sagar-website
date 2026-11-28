@@ -28,9 +28,11 @@ const kitchen = Object.values(images).filter((i) => i.kind === "kitchen");
 // Owner's pick (2026-11-28): the team at the counter, coffee at the counter, the window table and the counter.
 const ground = [images.groundTeamCounter, images.groundCounterStaff, images.groundWindowTable, images.groundCounterBar];
 const first = Object.values(images).filter((i) => i.floor === "first");
-const around = Object.values(images).filter(
-  (i) => (i.floor === "interior" || i.kind === "exterior") && i.src !== images.logo.src && i.src !== images.glasses.src && i.src !== images.frontPortrait.src,
+// Owner (2026-11-29): no glasses, no daytime name board; the front only once each at sunset and at night.
+const notAround = new Set(
+  [images.logo, images.glasses, images.signageDay, images.frontPortrait, images.frontDayPortrait, images.frontDayLandscape, images.frontEveningPortrait].map((i) => i.src),
 );
+const around = Object.values(images).filter((i) => (i.floor === "interior" || i.kind === "exterior") && !notAround.has(i.src));
 const reels = Object.values(videos).filter((v) => !v.src.includes("hero-cooking-mobile") && !v.src.includes("kitchen-"));
 
 const tabs: { id: Tab; label: string }[] = [

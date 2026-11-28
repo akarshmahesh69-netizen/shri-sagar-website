@@ -243,3 +243,13 @@ html:not([data-hero]) .hero-photo[data-scene="night"],
 html[data-hero="day"] .hero-photo[data-scene="day"],
 html[data-hero="evening"] .hero-photo[data-scene="evening"],
 html[data-hero="night"] .hero-photo[data-scene="night"] { display: block; }
+
+/* "PAGES" tab: peeks out a little every few seconds so the eye finds it. */
+@keyframes rail-nudge {
+  0%, 86%, 100% { transform: translateX(0); }
+  90% { transform: translateX(-4px); }
+  94% { transform: translateX(0); }
+  97% { transform: translateX(-2px); }
+}
+.rail-nudge { animation: rail-nudge 6s ease-in-out 6s infinite; }
+@media (prefers-reduced-motion: reduce) { .rail-nudge { animation: none; } }
