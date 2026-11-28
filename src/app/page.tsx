@@ -5,7 +5,7 @@ import { FloorFavourites } from "@/components/home/FloorFavourites";
 import { GuestReviews } from "@/components/home/GuestReviews";
 import { Visit } from "@/components/home/Visit";
 
-/** Six sections: arrive, through the day, choose a floor, main picks, hear from guests, plan the visit. */
+/** Six sections: arrive, through the day, choose a floor, now serving board, hear from guests, plan the visit. */
 export default function HomePage() {
   return (
     <>
