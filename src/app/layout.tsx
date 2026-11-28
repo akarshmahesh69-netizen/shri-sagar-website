@@ -44,10 +44,16 @@ export const metadata: Metadata = {
     title: `${business.name} · Closer to the airport, closer to great taste`,
     description:
       "Self-service on the ground floor, dine-in on the first floor. Fresh dosas, idlis, North Indian gravies and chaat near Bengaluru Airport.",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Open Masala Dosa at Shri Sagar Xpress" }],
+    // Link previews (WhatsApp, Instagram, Google) show the restaurant's own logo, as in the header.
+    images: [{ url: "/og-logo.jpg", width: 1200, height: 630, alt: "Shri Sagar Xpress logo" }],
     locale: "en_IN",
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["/og-logo.jpg"] },
+  icons: {
+    // favicon.ico is added automatically from src/app; this adds the larger logo for Google and phones.
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
 };
