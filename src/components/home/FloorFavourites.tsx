@@ -8,224 +8,199 @@ import { Button } from "@/components/ui/Button";
 
 type FloorKey = "ground" | "first";
 
-const FLOOR_LABEL: Record<FloorKey, string> = { ground: "GROUND FLOOR", first: "FIRST FLOOR" };
-const PRICE_CELLS = 8; // "₹48 / 90"
-const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * One line of split-flap letters. When `text` changes, every cell spins through random letters
- * and settles on its new character, left to right, like an airport departures board.
- */
-function Flap({ text, cells, align = "left", delay = 0, run }: { text: string; cells: number; align?: "left" | "right"; delay?: number; run: boolean }) {
-  const target = (align === "right" ? text.toUpperCase().padStart(cells) : text.toUpperCase().padEnd(cells)).slice(0, cells);
-  const [shown, setShown] = useState(" ".repeat(cells));
-
-  useEffect(() => {
-    if (!run) return;
-    if (reducedMotion()) {
-      const t = window.setTimeout(() => setShown(target), 0);
-      return () => window.clearTimeout(t);
-    }
-    // Each cell spins a few times, staggered left to right, then lands.
-    const spins = Array.from({ length: cells }, (_, i) => 3 + Math.floor(i * 0.55) + Math.floor(Math.random() * 3));
-    let tick = 0;
-    const start = window.setTimeout(() => {
-      const id = window.setInterval(() => {
-        tick++;
-        let done = true;
-        setShown(
-          Array.from({ length: cells }, (_, i) => {
-            if (tick >= spins[i]) return target[i];
-            done = false;
-            return target[i] === " " && tick > spins[i] - 2 ? " " : CHARSET[Math.floor(Math.random() * CHARSET.length)];
-          }).join(""),
-        );
-        if (done) window.clearInterval(id);
-      }, 55);
-      cleanup = () => window.clearInterval(id);
-    }, delay);
-    let cleanup = () => {};
-    return () => {
-      window.clearTimeout(start);
-      cleanup();
-    };
-  }, [target, cells, delay, run]);
-
-  return (
-    <span className="flap-row" aria-hidden="true">
-      {Array.from(shown).map((c, i) => (
-        <span key={i} className="flap-cell">
-          {c === " " ? " " : c}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Live India time for the board's corner, like a real departures display. */
-function BoardClock() {
-  const [t, setT] = useState("");
-  useEffect(() => {
-    const fmt = () =>
-      setT(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
-    fmt();
-    const id = window.setInterval(fmt, 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return <span className="tabular-nums">{t || "--:--"}</span>;
-}
-
-/**
- * Main picks as an airport "Now Serving" board. Each row is a dish with the time its menu section
- * opens and its price. The selected row's real photo shows beside the board. Switching floors
- * flips every letter over to the other floor's dishes.
+ * Main picks, "up close". Each dish fills a big 4:3 photo (never cropped), the photo slowly leans in,
+ * and pointers appear one by one on real parts of the dish, labelled with words from the printed menu.
+ * Swipe on phones, or pick a dish from the list. Cycles on its own until someone interacts.
  */
 export function FloorFavourites() {
   const [floor, setFloor] = useState<FloorKey>("ground");
   const [sel, setSel] = useState(0);
-  const [seen, setSeen] = useState(false);
   const [auto, setAuto] = useState(true);
-  const root = useRef<HTMLElement>(null);
-  const dishes = favourites[floor];
-
-  // Start the board (first flip) when it comes into view, and only cycle while it is on screen.
   const [onScreen, setOnScreen] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const touchX = useRef<number | null>(null);
+  const dishes = favourites[floor];
+  const current = dishes[sel];
+  const long = current.price.length > 5; // "₹48 / 90" needs smaller type to fit the stamp
+
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      setOnScreen(e.isIntersecting);
-      if (e.isIntersecting) setSeen(true);
-    }, { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
     if (!auto || !onScreen || reducedMotion()) return;
-    const id = window.setInterval(() => setSel((s) => (s + 1) % dishes.length), 4200);
+    const id = window.setInterval(() => setSel((s) => (s + 1) % dishes.length), 6500);
     return () => window.clearInterval(id);
   }, [auto, onScreen, dishes.length]);
 
   const pick = (i: number) => {
     setAuto(false);
-    setSel(i);
+    setSel((i + dishes.length) % dishes.length);
   };
   const switchFloor = (k: FloorKey) => {
     if (k === floor) return;
+    setAuto(false);
     setFloor(k);
     setSel(0);
   };
-  const current = dishes[sel];
-  // Name width follows the longest name on this floor, so short lists get bigger letters on phones.
-  const nameCells = Math.max(...dishes.map((d) => d.name.length));
 
   return (
     <section ref={root} id="favourites" className="bg-cream-deep text-charcoal on-cream py-14 lg:py-0 lg:pt-[72px]" aria-labelledby="fav-title">
-      <div className="container lg:h-[calc(100svh-72px)] lg:max-h-[1000px] lg:flex lg:flex-col lg:justify-center lg:py-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h2
-            id="fav-title"
-            className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.02] pb-1 text-[clamp(2rem,1.3rem+3vw,4rem)] [@media(min-width:1024px)_and_(max-height:800px)]:text-[2.5rem]"
-          >
-            Now Serving.
-          </h2>
-          <div role="tablist" aria-label="Choose a floor" className="inline-flex rounded-full bg-cream p-1">
-            {(["ground", "first"] as const).map((k) => (
-              <button
-                key={k}
-                role="tab"
-                id={`fav-tab-${k}`}
-                aria-selected={floor === k}
-                aria-controls="fav-board"
-                onClick={() => switchFloor(k)}
-                className={`rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold transition-colors ${
-                  floor === k ? "bg-charcoal text-yellow" : "text-charcoal/75 hover:text-charcoal"
-                }`}
-              >
-                {business.floors[k].name}
-              </button>
+      <div className="container lg:h-[calc(100svh-72px)] lg:max-h-[1000px] lg:grid lg:grid-cols-[minmax(0,0.85fr)_auto] lg:gap-10 lg:items-center lg:py-6">
+        {/* Text side. */}
+        <div className="lg:min-w-0">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <h2 id="fav-title" className="font-display font-bold text-lg tracking-tight text-charcoal/70">
+              Main picks
+            </h2>
+            <div role="tablist" aria-label="Choose a floor" className="inline-flex rounded-full bg-cream p-1">
+              {(["ground", "first"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  id={`fav-tab-${k}`}
+                  aria-selected={floor === k}
+                  aria-controls="fav-panel"
+                  onClick={() => switchFloor(k)}
+                  className={`rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold transition-colors ${
+                    floor === k ? "bg-charcoal text-yellow" : "text-charcoal/75 hover:text-charcoal"
+                  }`}
+                >
+                  {business.floors[k].name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div key={`${floor}-${sel}`} className="uc-text mt-4 lg:mt-6 hidden lg:block" aria-live="polite">
+            <p
+              className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.02] pb-1 text-[clamp(2.25rem,1rem+3.2vw,4.5rem)] [@media(max-height:800px)]:text-[2.75rem]"
+            >
+              {current.name}
+            </p>
+            <div className="mt-4 flex items-center gap-4">
+              <span className={`grid place-items-center size-[5.25rem] shrink-0 rounded-full bg-charcoal text-yellow font-display font-bold text-xl tabular-nums rotate-[-8deg] shadow-[0_10px_24px_-12px_rgba(40,25,10,0.7)] [@media(max-height:800px)]:size-[4.5rem] [@media(max-height:800px)]:text-lg ${long ? "!text-sm" : ""}`}>
+                {current.price}
+              </span>
+              <p className="text-charcoal/80 leading-snug max-w-[34ch]">{current.desc}</p>
+            </div>
+          </div>
+
+          {/* Dish list (desktop). */}
+          <ol className="mt-8 [@media(max-height:800px)]:mt-5 hidden lg:grid gap-1 border-t border-charcoal/10 pt-3" aria-label="Dishes on this floor">
+            {dishes.map((d, i) => (
+              <li key={d.name}>
+                <button
+                  type="button"
+                  onClick={() => pick(i)}
+                  aria-pressed={i === sel}
+                  className={`group w-full flex items-baseline gap-3 py-1.5 text-left font-semibold transition-colors ${i === sel ? "text-charcoal" : "text-charcoal/50 hover:text-charcoal/80"}`}
+                >
+                  <span className="tabular-nums text-sm w-5">{i + 1}</span>
+                  <span className="flex-1">{d.name}</span>
+                  <span className={`h-[2px] rounded-full bg-terracotta transition-all duration-500 ${i === sel ? "w-10" : "w-0"}`} aria-hidden="true" />
+                </button>
+              </li>
             ))}
+          </ol>
+
+          <div className="mt-6 [@media(max-height:800px)]:mt-4 hidden lg:block">
+            <Button href="/menu" variant="dark" size="sm" arrow>
+              See the full menu
+            </Button>
           </div>
         </div>
 
-        <div className="mt-6 lg:mt-5 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-stretch lg:min-h-0">
-          {/* The real photo of the selected dish. */}
-          <div className="relative aspect-[4/3] w-full lg:w-auto lg:max-h-[calc(100svh-72px-12rem)] lg:justify-self-center lg:h-full rounded-3xl overflow-hidden bg-charcoal shadow-[0_24px_50px_-28px_rgba(40,25,10,0.6)]">
+        {/* The photo, up close. */}
+        <div id="fav-panel" role="tabpanel" aria-labelledby={`fav-tab-${floor}`} className="mt-6 lg:mt-0">
+          <div
+            className="relative aspect-[4/3] w-full lg:w-[min(58vw,calc((100svh-72px-3rem)*4/3),1240px)] rounded-3xl overflow-hidden bg-charcoal shadow-[0_24px_50px_-28px_rgba(40,25,10,0.6)] touch-pan-y"
+            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchX.current;
+              touchX.current = null;
+              if (Math.abs(dx) > 40) pick(sel + (dx < 0 ? 1 : -1));
+            }}
+          >
             {(["ground", "first"] as const).flatMap((k) =>
               favourites[k].map((d, i) => {
                 const on = k === floor && i === sel;
+                const ox = d.points.reduce((n, p) => n + p.x, 0) / d.points.length;
+                const oy = d.points.reduce((n, p) => n + p.y, 0) / d.points.length;
                 return (
-                  <Image
+                  <div
                     key={`${k}-${d.name}`}
-                    src={d.photo.src}
-                    alt={on ? d.photo.alt : ""}
+                    className={`uc-shot absolute inset-0 ${on ? "is-on" : ""}`}
+                    style={{ transformOrigin: `${ox}% ${oy}%` }}
                     aria-hidden={!on}
-                    fill
-                    sizes="(min-width:1024px) 45vw, 100vw"
-                    className={`object-cover transition-[opacity,transform] duration-700 ease-out ${on ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"}`}
-                  />
+                  >
+                    <Image src={d.photo.src} alt={on ? d.photo.alt : ""} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
+                    {d.points.map((p, j) => (
+                      <span
+                        key={p.label}
+                        className={`uc-pt absolute flex items-center ${p.side === "l" ? "flex-row-reverse" : ""}`}
+                        style={{
+                          left: `${p.x}%`,
+                          top: `${p.y}%`,
+                          ["--i" as string]: j,
+                          translate: p.side === "l" ? "calc(-100% + 6px) -50%" : "-6px -50%",
+                        }}
+                      >
+                        <span className="uc-dot shrink-0" />
+                        <span className="uc-line shrink-0" />
+                        <span className="whitespace-nowrap rounded-full bg-cream/95 text-charcoal px-2.5 py-1 text-[0.7rem] sm:text-xs lg:text-sm font-semibold shadow-[0_4px_14px_-4px_rgba(0,0,0,0.5)]">
+                          {p.label}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
                 );
               }),
             )}
           </div>
 
-          {/* The departures-style board. */}
-          <div id="fav-board" role="tabpanel" aria-labelledby={`fav-tab-${floor}`} className="board rounded-3xl p-4 sm:p-5 lg:p-6 flex flex-col">
-            <div className="flex items-center justify-between gap-3 text-[0.7rem] sm:text-xs font-semibold tracking-[0.18em] text-yellow/90">
-              <span className="inline-flex items-center gap-2">
-                <span className="board-led" aria-hidden="true" />
-                NOW SERVING
+          {/* Phone: name, price and dots under the photo. */}
+          <div className="lg:hidden">
+            <div key={`${floor}-${sel}`} className="uc-text mt-4 flex items-start justify-between gap-4" aria-live="polite">
+              <div className="min-w-0">
+                <p className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.05] pb-1 text-[clamp(1.9rem,1.2rem+3vw,2.75rem)]">
+                  {current.name}
+                </p>
+                <p className="mt-1 text-sm text-charcoal/75 leading-snug">{current.desc}</p>
+              </div>
+              <span className={`grid place-items-center size-[4.25rem] shrink-0 rounded-full bg-charcoal text-yellow font-display font-bold text-[0.95rem] tabular-nums rotate-[-8deg] ${long ? "!text-xs" : ""}`}>
+                {current.price}
               </span>
-              <span className="text-cream/70">{FLOOR_LABEL[floor]}</span>
-              <BoardClock />
             </div>
-
-            <div className="mt-3 hidden sm:grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 text-[0.65rem] font-semibold tracking-[0.18em] text-cream/45">
-              <span>DISH</span>
-              <span>FROM</span>
-              <span className="text-right">PRICE</span>
-            </div>
-
-            <ul className="mt-2 flex-1 flex flex-col justify-center gap-1.5">
-              {dishes.map((d, i) => (
-                <li key={`${floor}-${i}`}>
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <div className="flex gap-2" aria-label="Dishes on this floor">
+                {dishes.map((d, i) => (
                   <button
+                    key={d.name}
                     type="button"
                     onClick={() => pick(i)}
+                    aria-label={d.name}
                     aria-pressed={i === sel}
-                    aria-label={`${d.name}, served from ${d.from}, ${d.price}`}
-                    style={{ ["--n" as string]: nameCells }}
-                    className={`board-row w-full text-left rounded-xl px-3 py-2 sm:py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] items-center gap-x-4 gap-y-1 transition-colors ${
-                      i === sel ? "is-on" : ""
-                    }`}
+                    className={`size-10 rounded-full text-sm font-semibold tabular-nums transition-colors ${i === sel ? "bg-charcoal text-yellow" : "bg-cream text-charcoal/70"}`}
                   >
-                    <span className="col-span-2 sm:col-span-1 min-w-0 overflow-hidden">
-                      <Flap text={d.name} cells={nameCells} delay={i * 120} run={seen} />
-                    </span>
-                    <span>
-                      <Flap text={d.from} cells={5} delay={i * 120 + 200} run={seen} />
-                    </span>
-                    <span className="justify-self-end">
-                      <Flap text={d.price} cells={PRICE_CELLS} align="right" delay={i * 120 + 300} run={seen} />
-                    </span>
+                    {i + 1}
                   </button>
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-3 text-xs text-cream/55" aria-live="polite">
-              {current.name}, {current.price}. Times are when that part of the menu opens. Tap a dish to see it.
-            </p>
+                ))}
+              </div>
+              <Button href="/menu" variant="dark" size="sm" arrow>
+                Full menu
+              </Button>
+            </div>
           </div>
-        </div>
-
-        <div className="mt-5 lg:mt-4">
-          <Button href="/menu" variant="dark" size="sm" arrow>
-            See the full menu
-          </Button>
         </div>
       </div>
     </section>
