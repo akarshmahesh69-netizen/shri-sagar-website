@@ -236,3 +236,10 @@ body {
 }
 
 
+/* Hero front photo: show only the scene for the time of day (html[data-hero], set in the layout).
+   Hidden lazy images are never downloaded. Night is the fallback when scripts are off. */
+.hero-photo { display: none; }
+html:not([data-hero]) .hero-photo[data-scene="night"],
+html[data-hero="day"] .hero-photo[data-scene="day"],
+html[data-hero="evening"] .hero-photo[data-scene="evening"],
+html[data-hero="night"] .hero-photo[data-scene="night"] { display: block; }

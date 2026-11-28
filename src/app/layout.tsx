@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBar } from "@/components/layout/MobileBar";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { business } from "@/data/business";
+import { heroSceneScript } from "@/lib/heroScenes";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -57,7 +58,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${bricolage.variable} ${manrope.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${bricolage.variable} ${manrope.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Sets html[data-hero] (time of day in India) before paint; see src/lib/heroScenes.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: heroSceneScript() }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <a
           href="#main"

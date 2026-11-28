@@ -47,6 +47,10 @@ export const images = {
   signageNight: i("exterior/signage-night.webp", "Illuminated Shri Sagar Xpress signage at night", 1440, 1440, "2026-07-30_05-21-31_UTC_1.jpg", "exterior"),
   frontPortrait: i("exterior/front-portrait.webp", "Shri Sagar Xpress at night: lit two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 1086, 1448, "Supplied by the owner, 2026-11-20 (portrait)", "exterior"),
   frontLandscape: i("exterior/front-landscape.webp", "Shri Sagar Xpress at night: lit two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 1448, 1086, "Supplied by the owner, 2026-11-20 (landscape)", "exterior"),
+  frontDayPortrait: i("exterior/front-day-portrait.webp", "Shri Sagar Xpress by day: two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 941, 1672, "Supplied by the owner, 2026-11-28 (morning, 9:16)", "exterior"),
+  frontDayLandscape: i("exterior/front-day-landscape.webp", "Shri Sagar Xpress by day: two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 1672, 941, "Supplied by the owner, 2026-11-28 (morning, 16:9)", "exterior"),
+  frontEveningPortrait: i("exterior/front-evening-portrait.webp", "Shri Sagar Xpress at sunset: lit two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 941, 1672, "Supplied by the owner, 2026-11-28 (evening, 9:16)", "exterior"),
+  frontEveningLandscape: i("exterior/front-evening-landscape.webp", "Shri Sagar Xpress at sunset: lit two-storey front with arched windows, red chandeliers upstairs and the open ground floor counter", 1672, 941, "Supplied by the owner, 2026-11-28 (evening, 16:9)", "exterior"),
   signageDay: i("exterior/signage-day.webp", "Shri Sagar Xpress Veg Restaurant street sign listing South, North, Chinese, Chats and Juice", 1440, 1440, "2026-08-09_04-37-38_UTC_3.jpg", "exterior"),
 
   // Ground floor — self-service area (counter, open kitchen pass, street-level windows)
