@@ -40,7 +40,8 @@ export function FloorFavourites() {
 
   const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const serve = contextSafe((dir: 1 | -1) => {
+  // contextSafe is applied when a swipe happens (an event), so tweens are cleaned up with the section.
+  const serve = (dir: 1 | -1) => contextSafe(() => {
     if (busy.current || !stage.current) return;
     const els = gsap.utils.toArray<HTMLElement>(".dish", stage.current);
     const n = els.length;
@@ -67,7 +68,7 @@ export function FloorFavourites() {
       tl.to(plate.current, { scaleY: 0.965, duration: 0.1, yoyo: true, repeat: 1, ease: "power1.inOut" }, "-=0.3");
     }
     setIdx(next);
-  });
+  })();
 
   const switchFloor = (k: FloorKey) => {
     if (k === floor) return;
