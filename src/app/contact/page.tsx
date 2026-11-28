@@ -17,7 +17,7 @@ export default function ContactPage() {
   const a = business.address.value;
   return (
     <>
-      <PageHero image={images.signageDay} title="Find Us on the Way." lede="On Airport Road near Kempegowda International Airport. One address, two ways to eat.">
+      <PageHero image={images.frontEveningLandscape} title="Find Us on the Way." lede="On Airport Road near Kempegowda International Airport. One address, two ways to eat.">
         <div className="flex flex-wrap gap-3">
           <Button href={business.links.directions} arrow>
             Get Directions
