@@ -234,3 +234,12 @@ body {
   0%, 55% { transform: translateX(-120%); }
   85%, 100% { transform: translateX(120%); }
 }
+
+/* Dish name/price change on the Main Picks plate. */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[fadeUp"] { animation: none !important; }
+}
