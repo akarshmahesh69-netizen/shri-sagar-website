@@ -28,12 +28,12 @@ function Stars({ n }: { n: number }) {
 
 /**
  * Three real Google reviews, each with a square photo of what the guest mentions.
- * Desktop: three rows that share one screen; the photo is as tall as its row, never cropped.
+ * Desktop: three rows; each row grows with its quote so no words are ever clipped.
  */
 export function GuestReviews() {
   return (
     <section id="reviews" className="bg-cream text-charcoal on-cream py-14 lg:py-0 lg:pt-[72px]" aria-labelledby="reviews-title">
-      <div className="container lg:h-[calc(100svh-72px)] lg:max-h-[980px] lg:flex lg:flex-col lg:py-8">
+      <div className="container lg:min-h-[calc(100svh-72px)] lg:flex lg:flex-col lg:justify-center lg:py-8">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <h2
             id="reviews-title"
@@ -51,14 +51,14 @@ export function GuestReviews() {
           </a>
         </div>
 
-        <ul className="mt-6 lg:mt-5 grid gap-4 lg:flex-1 lg:min-h-0 lg:grid-rows-3" aria-label="Guest reviews from Google">
+        <ul className="mt-6 lg:mt-5 grid gap-4" aria-label="Guest reviews from Google">
           {items.map(({ id, img, review }) => (
             <li
               key={id}
-              className="rounded-3xl bg-cream-deep overflow-hidden grid grid-cols-[88px_1fr] sm:grid-cols-[120px_1fr] gap-x-4 p-4 lg:p-0 lg:gap-x-0 lg:grid-cols-[auto_1fr] lg:min-h-0 items-center"
+              className="rounded-3xl bg-cream-deep overflow-hidden grid grid-cols-[88px_1fr] sm:grid-cols-[120px_1fr] gap-x-4 p-4 lg:p-0 lg:gap-x-0 lg:grid-cols-[auto_1fr] items-center"
             >
-              <div className="relative aspect-square w-full rounded-2xl lg:rounded-none overflow-hidden lg:w-auto lg:h-full lg:self-stretch">
-                <Image src={img.src} alt={img.alt} fill sizes="(min-width:1024px) 30svh, 120px" className="object-cover" />
+              <div className="relative aspect-square w-full self-start lg:self-stretch rounded-2xl lg:rounded-none overflow-hidden lg:w-[clamp(140px,22svh,240px)] lg:h-auto lg:min-h-full">
+                <Image src={img.src} alt={img.alt} fill sizes="(min-width:1024px) 240px, 120px" className="object-cover" />
               </div>
               <div className="contents lg:block lg:px-8 lg:py-4 lg:min-w-0">
                 <div>

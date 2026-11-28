@@ -120,16 +120,19 @@ export function MenuExplorer() {
 
         {groups.map((g) => (
           <section key={g.id} id={`cat-${g.id}`} className="scroll-mt-[136px] pt-6 first:pt-0">
-            <h2 className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-tight pb-1 text-[clamp(1.75rem,1.3rem+2vw,2.75rem)]">
+            <h2 className="text-shine [--shine-a:#7a4e05] [--shine-b:#d99a1e] font-display font-extrabold tracking-tight leading-tight pb-1 text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]">
               {g.label}
             </h2>
+            <span className="mt-1 block h-1 w-16 rounded-full bg-yellow" aria-hidden="true" />
 
             <div className="mt-4 grid gap-x-12 gap-y-8 md:grid-cols-2">
               {g.sections.map((s) => (
                 <div key={s.id} className="break-inside-avoid">
-                  <h3 className="font-display font-bold text-xl">{s.title}</h3>
+                  <h3 className="font-display font-extrabold text-2xl tracking-tight">
+                    <span className="box-decoration-clone bg-[linear-gradient(transparent_58%,rgba(253,199,45,0.6)_58%)] px-1 -mx-1">{s.title}</span>
+                  </h3>
                   {(s.hours || s.note) && (
-                    <p className="mt-0.5 text-sm text-charcoal/65">
+                    <p className="mt-1 text-sm font-medium text-charcoal/70">
                       {s.hours}
                       {s.hours && s.note ? ". " : ""}
                       {s.note}
@@ -137,12 +140,12 @@ export function MenuExplorer() {
                   )}
                   <ul className="mt-3 divide-y divide-charcoal/10">
                     {s.dishes.map(([name, price, flags]) => (
-                      <li key={name} className="flex items-baseline justify-between gap-4 py-2">
-                        <span className="min-w-0">
+                      <li key={name} className="flex items-baseline justify-between gap-4 py-2.5">
+                        <span className="min-w-0 font-semibold text-[1.05rem] text-charcoal">
                           {name}
                           <Mark flags={flags} />
                         </span>
-                        <span className="font-semibold whitespace-nowrap tabular-nums">₹{price}</span>
+                        <span className="font-bold whitespace-nowrap tabular-nums text-terracotta">₹{price}</span>
                       </li>
                     ))}
                   </ul>

@@ -1,206 +1,173 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { favourites } from "@/data/favourites";
+import { useRef, useState } from "react";
+import { favourites, tables, TABLE_W, TABLE_H, type Pick } from "@/data/favourites";
 import { business } from "@/data/business";
+import { gsap, useGSAP, MQ, ScrollTrigger } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 
 type FloorKey = "ground" | "first";
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const picks: (Pick & { floor: FloorKey })[] = [
+  ...favourites.ground.map((p) => ({ ...p, floor: "ground" as const })),
+  ...favourites.first.map((p) => ({ ...p, floor: "first" as const })),
+];
+const FIRST_AT = favourites.ground.length;
 
 /**
- * Main picks, "up close". Each dish fills a big 4:3 photo (never cropped), the photo slowly leans in,
- * and pointers appear one by one on real parts of the dish, labelled with words from the printed menu.
- * Swipe on phones, or pick a dish from the list. Cycles on its own until someone interacts.
+ * Scale and transform-origin that zoom the full table photo onto `box`. With origin (fx, fy) and
+ * scale s, a point x maps to fx + s(x - fx); solving x0 -> 0 gives fx = s * x0 / (s - 1).
+ */
+function zoomTo([x0, y0, x1]: Pick["box"]) {
+  const s = TABLE_W / (x1 - x0);
+  return { s, origin: `${((s * x0) / (s - 1) / TABLE_W) * 100}% ${((s * y0) / (s - 1) / TABLE_H) * 100}%` };
+}
+
+// Timeline units per dish: slide in for 1, then hold for HOLD.
+const HOLD = 0.45;
+
+/**
+ * Main picks. The section pins and scrolling moves the dishes sideways: the ground floor's four,
+ * then the first floor's four. Each one arrives as the owner's whole table photo and, as it slides
+ * into place, zooms into that one dish. Without motion (or before scripts run) it is a plain
+ * sideways-scrolling row of the dishes, already zoomed in.
  */
 export function FloorFavourites() {
-  const [floor, setFloor] = useState<FloorKey>("ground");
-  const [sel, setSel] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const [onScreen, setOnScreen] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const touchX = useRef<number | null>(null);
-  const dishes = favourites[floor];
-  const current = dishes[sel];
-  const long = current.price.length > 5; // "₹48 / 90" needs smaller type to fit the stamp
+  const stRef = useRef<ScrollTrigger | null>(null);
+  const [active, setActive] = useState(0);
+  const floor: FloorKey = active < FIRST_AT ? "ground" : "first";
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(`${MQ.desktop}, ${MQ.mobile}`, () => {
+        const wrap = root.current!.querySelector<HTMLElement>(".fav-wrap")!;
+        const track = root.current!.querySelector<HTMLElement>(".fav-track")!;
+        const panels = gsap.utils.toArray<HTMLElement>(".fav-panel", root.current);
+        const shots = gsap.utils.toArray<HTMLElement>(".fav-shot", root.current);
+        wrap.scrollLeft = 0;
+        gsap.set(wrap, { overflow: "hidden", scrollSnapType: "none" });
+        gsap.set(shots, { scale: 1 });
 
-  useEffect(() => {
-    if (!auto || !onScreen || reducedMotion()) return;
-    const id = window.setInterval(() => setSel((s) => (s + 1) % dishes.length), 6500);
-    return () => window.clearInterval(id);
-  }, [auto, onScreen, dishes.length]);
+        const offset = (i: number) => panels[i].offsetLeft - panels[0].offsetLeft;
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: ".fav-stage",
+            start: "top top",
+            end: () => `+=${panels.length * 0.75 * window.innerHeight}`,
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const i = Math.min(panels.length - 1, Math.max(0, Math.round((self.animation!.time() - 1) / (1 + HOLD) + 0.35)));
+              setActive((cur) => (cur === i ? cur : i));
+            },
+          },
+        });
+        stRef.current = tl.scrollTrigger ?? null;
 
-  const pick = (i: number) => {
-    setAuto(false);
-    setSel((i + dishes.length) % dishes.length);
-  };
-  const switchFloor = (k: FloorKey) => {
-    if (k === floor) return;
-    setAuto(false);
-    setFloor(k);
-    setSel(0);
+        // First dish: zoom in place, then each next dish slides in and zooms as it arrives.
+        tl.to(shots[0], { scale: Number(shots[0].dataset.s), duration: 1, ease: "power1.inOut" }, 0);
+        panels.forEach((_, i) => {
+          if (i === 0) return;
+          const at = 1 + HOLD + (i - 1) * (1 + HOLD);
+          tl.to(track, { x: () => -offset(i), duration: 1, ease: "power1.inOut" }, at);
+          tl.to(shots[i], { scale: Number(shots[i].dataset.s), duration: 0.75, ease: "power1.inOut" }, at + 0.25);
+        });
+        tl.to({}, { duration: HOLD });
+
+        return () => {
+          stRef.current = null;
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  // Jump to a floor: its first dish's resting point on the timeline.
+  const goTo = (k: FloorKey) => {
+    const i = k === "ground" ? 0 : FIRST_AT;
+    const st = stRef.current;
+    if (st) {
+      const tl = st.animation!;
+      const t = i === 0 ? 1 : 1 + HOLD + (i - 1) * (1 + HOLD) + 1;
+      const y = st.start + (st.end - st.start) * (t / tl.duration());
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(window, { scrollTo: y, duration: reduce ? 0 : 0.9, ease: "power2.inOut" });
+    } else {
+      root.current?.querySelectorAll(".fav-panel")[i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    }
   };
 
   return (
-    <section ref={root} id="favourites" className="bg-cream-deep text-charcoal on-cream py-14 lg:py-0 lg:pt-[72px]" aria-labelledby="fav-title">
-      <div className="container lg:h-[calc(100svh-72px)] lg:max-h-[1000px] lg:grid lg:grid-cols-[minmax(0,0.85fr)_auto] lg:gap-10 lg:items-center lg:py-6">
-        {/* Text side. */}
-        <div className="lg:min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <h2 id="fav-title" className="font-display font-bold text-lg tracking-tight text-charcoal/70">
-              Main picks
-            </h2>
-            <div role="tablist" aria-label="Choose a floor" className="inline-flex rounded-full bg-cream p-1">
-              {(["ground", "first"] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  id={`fav-tab-${k}`}
-                  aria-selected={floor === k}
-                  aria-controls="fav-panel"
-                  onClick={() => switchFloor(k)}
-                  className={`rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold transition-colors ${
-                    floor === k ? "bg-charcoal text-yellow" : "text-charcoal/75 hover:text-charcoal"
-                  }`}
-                >
-                  {business.floors[k].name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div key={`${floor}-${sel}`} className="uc-text mt-4 lg:mt-6 hidden lg:block" aria-live="polite">
-            <p
-              className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.02] pb-1 text-[clamp(2.25rem,1rem+3.2vw,4.5rem)] [@media(max-height:800px)]:text-[2.75rem]"
-            >
-              {current.name}
-            </p>
-            <div className="mt-4 flex items-center gap-4">
-              <span className={`grid place-items-center size-[5.25rem] shrink-0 rounded-full bg-charcoal text-yellow font-display font-bold text-xl tabular-nums rotate-[-8deg] shadow-[0_10px_24px_-12px_rgba(40,25,10,0.7)] [@media(max-height:800px)]:size-[4.5rem] [@media(max-height:800px)]:text-lg ${long ? "!text-sm" : ""}`}>
-                {current.price}
-              </span>
-              <p className="text-charcoal/80 leading-snug max-w-[34ch]">{current.desc}</p>
-            </div>
-          </div>
-
-          {/* Dish list (desktop). */}
-          <ol className="mt-8 [@media(max-height:800px)]:mt-5 hidden lg:grid gap-1 border-t border-charcoal/10 pt-3" aria-label="Dishes on this floor">
-            {dishes.map((d, i) => (
-              <li key={d.name}>
-                <button
-                  type="button"
-                  onClick={() => pick(i)}
-                  aria-pressed={i === sel}
-                  className={`group w-full flex items-baseline gap-3 py-1.5 text-left font-semibold transition-colors ${i === sel ? "text-charcoal" : "text-charcoal/50 hover:text-charcoal/80"}`}
-                >
-                  <span className="tabular-nums text-sm w-5">{i + 1}</span>
-                  <span className="flex-1">{d.name}</span>
-                  <span className={`h-[2px] rounded-full bg-terracotta transition-all duration-500 ${i === sel ? "w-10" : "w-0"}`} aria-hidden="true" />
-                </button>
-              </li>
+    <section ref={root} id="favourites" className="bg-cream-deep text-charcoal on-cream" aria-labelledby="fav-title">
+      <div className="fav-stage h-[100svh] pt-[72px] flex flex-col overflow-hidden">
+        <div className="container shrink-0 pt-5 lg:pt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <h2
+            id="fav-title"
+            className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.02] pb-1 text-[clamp(2rem,1.3rem+3vw,4rem)] [@media(min-width:1024px)_and_(max-height:800px)]:text-[2.75rem]"
+          >
+            Main Picks.
+          </h2>
+          <div className="inline-flex rounded-full bg-cream p-1" role="group" aria-label="Jump to a floor">
+            {(["ground", "first"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={floor === k}
+                onClick={() => goTo(k)}
+                className={`rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold transition-colors ${
+                  floor === k ? "bg-charcoal text-yellow" : "text-charcoal/75 hover:text-charcoal"
+                }`}
+              >
+                {business.floors[k].name}
+              </button>
             ))}
-          </ol>
-
-          <div className="mt-6 [@media(max-height:800px)]:mt-4 hidden lg:block">
-            <Button href="/menu" variant="dark" size="sm" arrow>
-              See the full menu
-            </Button>
           </div>
         </div>
 
-        {/* The photo, up close. */}
-        <div id="fav-panel" role="tabpanel" aria-labelledby={`fav-tab-${floor}`} className="mt-6 lg:mt-0">
-          <div
-            className="relative aspect-[4/3] w-full lg:w-[min(58vw,calc((100svh-72px-3rem)*4/3),1240px)] rounded-3xl overflow-hidden bg-charcoal shadow-[0_24px_50px_-28px_rgba(40,25,10,0.6)] touch-pan-y"
-            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              if (touchX.current === null) return;
-              const dx = e.changedTouches[0].clientX - touchX.current;
-              touchX.current = null;
-              if (Math.abs(dx) > 40) pick(sel + (dx < 0 ? 1 : -1));
-            }}
-          >
-            {(["ground", "first"] as const).flatMap((k) =>
-              favourites[k].map((d, i) => {
-                const on = k === floor && i === sel;
-                const ox = d.points.reduce((n, p) => n + p.x, 0) / d.points.length;
-                const oy = d.points.reduce((n, p) => n + p.y, 0) / d.points.length;
-                return (
-                  <div
-                    key={`${k}-${d.name}`}
-                    className={`uc-shot absolute inset-0 ${on ? "is-on" : ""}`}
-                    style={{ transformOrigin: `${ox}% ${oy}%` }}
-                    aria-hidden={!on}
-                  >
-                    <Image src={d.photo.src} alt={on ? d.photo.alt : ""} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
-                    {d.points.map((p, j) => (
-                      <span
-                        key={p.label}
-                        className={`uc-pt absolute flex items-center ${p.side === "l" ? "flex-row-reverse" : ""}`}
-                        style={{
-                          left: `${p.x}%`,
-                          top: `${p.y}%`,
-                          ["--i" as string]: j,
-                          translate: p.side === "l" ? "calc(-100% + 6px) -50%" : "-6px -50%",
-                        }}
-                      >
-                        <span className="uc-dot shrink-0" />
-                        <span className="uc-line shrink-0" />
-                        <span className="whitespace-nowrap rounded-full bg-cream/95 text-charcoal px-2.5 py-1 text-[0.7rem] sm:text-xs lg:text-sm font-semibold shadow-[0_4px_14px_-4px_rgba(0,0,0,0.5)]">
-                          {p.label}
-                        </span>
-                      </span>
-                    ))}
+        <div className="fav-wrap flex-1 min-h-0 mt-4 lg:mt-5 overflow-x-auto [scrollbar-width:none] snap-x snap-mandatory scroll-pl-[max(1rem,calc((100vw-84rem)/2))]">
+          <ol className="fav-track flex h-full gap-5 lg:gap-10 pl-[max(1rem,calc((100vw-84rem)/2))] pr-[20vw] will-change-transform">
+            {picks.map((d, i) => {
+              const z = zoomTo(d.box);
+              const t = tables[d.table];
+              const on = i === active;
+              return (
+                <li key={d.name} className="fav-panel shrink-0 snap-start flex flex-col justify-center lg:justify-start pb-16 lg:pb-0">
+                  <div className="relative shrink-0 aspect-[4/3] w-[86vw] sm:w-[70vw] lg:w-[min(64vw,calc((100svh-72px-12.5rem)*4/3))] rounded-3xl overflow-hidden bg-charcoal shadow-[0_24px_50px_-28px_rgba(40,25,10,0.6)]">
+                    <div className="fav-shot absolute inset-0" data-s={z.s} style={{ transform: `scale(${z.s})`, transformOrigin: z.origin }}>
+                      <Image
+                        src={t.src}
+                        alt={`${d.name}, on our table. ${t.alt}`}
+                        fill
+                        quality={88}
+                        sizes="(min-width:1024px) 1448px, 1080px"
+                        className="object-cover"
+                      />
+                    </div>
                   </div>
-                );
-              }),
-            )}
-          </div>
-
-          {/* Phone: name, price and dots under the photo. */}
-          <div className="lg:hidden">
-            <div key={`${floor}-${sel}`} className="uc-text mt-4 flex items-start justify-between gap-4" aria-live="polite">
-              <div className="min-w-0">
-                <p className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.05] pb-1 text-[clamp(1.9rem,1.2rem+3vw,2.75rem)]">
-                  {current.name}
-                </p>
-                <p className="mt-1 text-sm text-charcoal/75 leading-snug">{current.desc}</p>
-              </div>
-              <span className={`grid place-items-center size-[4.25rem] shrink-0 rounded-full bg-charcoal text-yellow font-display font-bold text-[0.95rem] tabular-nums rotate-[-8deg] ${long ? "!text-xs" : ""}`}>
-                {current.price}
-              </span>
-            </div>
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <div className="flex gap-2" aria-label="Dishes on this floor">
-                {dishes.map((d, i) => (
-                  <button
-                    key={d.name}
-                    type="button"
-                    onClick={() => pick(i)}
-                    aria-label={d.name}
-                    aria-pressed={i === sel}
-                    className={`size-10 rounded-full text-sm font-semibold tabular-nums transition-colors ${i === sel ? "bg-charcoal text-yellow" : "bg-cream text-charcoal/70"}`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-              <Button href="/menu" variant="dark" size="sm" arrow>
-                Full menu
+                  <div className={`mt-3 lg:mt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4 gap-y-0.5 transition-opacity duration-500 ${on ? "opacity-100" : "opacity-60"}`}>
+                    <p className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-tight text-[clamp(1.5rem,1rem+1.6vw,2.4rem)] [@media(min-width:1024px)_and_(max-height:800px)]:text-[1.6rem]">
+                      {d.name}
+                    </p>
+                    <p className="shrink-0 text-sm font-semibold text-charcoal/75">
+                      From {d.from}, {business.floors[d.floor].name.toLowerCase()}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+            <li className="shrink-0 snap-start flex items-center">
+              <Button href="/menu" variant="dark" arrow>
+                See the full menu
               </Button>
-            </div>
-          </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>

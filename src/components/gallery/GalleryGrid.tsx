@@ -10,11 +10,27 @@ import { SmartVideo } from "@/components/ui/SmartVideo";
 
 type Tab = "all" | "food" | "kitchen" | "interiors" | "videos";
 
-const food = Object.values(images).filter((i) => i.kind === "food" && i.src !== images.heroPoster.src);
+/** Same dish never sits next to itself: deal the photos out one dish at a time. */
+function spreadByDish(list: ImageAsset[]) {
+  const groups = new Map<string, ImageAsset[]>();
+  for (const a of list) {
+    const k = a.dish ?? a.src;
+    groups.set(k, [...(groups.get(k) ?? []), a]);
+  }
+  const queues = [...groups.values()];
+  const out: ImageAsset[] = [];
+  while (out.length < list.length) for (const q of queues) if (q.length) out.push(q.shift()!);
+  return out;
+}
+
+const food = spreadByDish(Object.values(images).filter((i) => i.kind === "food" && i.src !== images.heroPoster.src));
 const kitchen = Object.values(images).filter((i) => i.kind === "kitchen");
-const ground = Object.values(images).filter((i) => i.floor === "ground");
+// Owner's pick (2026-11-28): the team at the counter, coffee at the counter, the window table and the counter.
+const ground = [images.groundTeamCounter, images.groundCounterStaff, images.groundWindowTable, images.groundCounterBar];
 const first = Object.values(images).filter((i) => i.floor === "first");
-const around = Object.values(images).filter((i) => (i.floor === "interior" || i.kind === "exterior") && i.src !== images.logo.src);
+const around = Object.values(images).filter(
+  (i) => (i.floor === "interior" || i.kind === "exterior") && i.src !== images.logo.src && i.src !== images.glasses.src && i.src !== images.frontPortrait.src,
+);
 const reels = Object.values(videos).filter((v) => !v.src.includes("hero-cooking-mobile") && !v.src.includes("kitchen-"));
 
 const tabs: { id: Tab; label: string }[] = [

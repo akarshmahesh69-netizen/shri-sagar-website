@@ -34,7 +34,7 @@ export function Hero() {
         <picture>
           <source media="(min-aspect-ratio: 1/1)" srcSet={desk.srcSet} sizes="100vw" />
           {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
-          <img {...phone} className="absolute inset-0 h-full w-full object-cover object-[55%_45%] [@media(min-aspect-ratio:1/1)]:object-[50%_100%]" />
+          <img {...phone} className="absolute inset-0 h-full w-full object-cover object-[55%_45%] [@media(min-aspect-ratio:1/1)]:object-[50%_40%]" />
         </picture>
         <div className="absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(23,23,21,0.85),rgba(23,23,21,0.45)_55%,rgba(23,23,21,0))]" aria-hidden="true" />
         <div className="absolute inset-x-0 bottom-0 h-[30%] md:h-[45%] bg-[linear-gradient(180deg,rgba(23,23,21,0)_0%,rgba(23,23,21,0.75)_55%,var(--charcoal)_100%)] md:bg-[linear-gradient(180deg,rgba(23,23,21,0)_0%,rgba(23,23,21,0.7)_50%,rgba(23,23,21,0.9)_100%)]" aria-hidden="true" />

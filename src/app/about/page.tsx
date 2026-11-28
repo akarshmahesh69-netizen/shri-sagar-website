@@ -3,8 +3,7 @@ import Image from "next/image";
 import { PageHero } from "@/components/pages/PageHero";
 import { Button } from "@/components/ui/Button";
 import { FloorChip } from "@/components/ui/FloorChip";
-import { Reveal } from "@/components/ui/Reveal";
-import { business, telHref } from "@/data/business";
+import { business } from "@/data/business";
 import { images } from "@/data/media";
 
 export const metadata: Metadata = {
@@ -14,27 +13,37 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
+const floors = [
+  { key: "ground", img: images.groundTeamCounter },
+  { key: "first", img: images.firstArches },
+] as const;
+
+/** Short on purpose: who we are, where, when, and the two floors. */
 export default function AboutPage() {
-  const g = business.floors.ground;
-  const f = business.floors.first;
   return (
     <>
-      <PageHero image={images.signageNight} title="A Delicious Pause in Every Journey." lede={business.tagline} />
+      <PageHero
+        image={images.frontLandscape}
+        title="A Delicious Pause in Every Journey."
+        lede={business.tagline}
+        aside={
+          <div className="relative aspect-square w-full max-w-md lg:w-[min(26rem,calc(100svh-18rem))] rounded-3xl overflow-hidden ring-1 ring-yellow/25 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
+            <Image src={images.signageNight.src} alt={images.signageNight.alt} fill priority sizes="(min-width: 1024px) 26rem, 100vw" className="object-cover" />
+          </div>
+        }
+      />
 
       <div className="bg-cream text-charcoal on-cream">
-        <Reveal className="container section grid gap-12 lg:grid-cols-[1.1fr_1fr] items-center">
+        <section className="container section grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center" aria-labelledby="about-title">
           <div className="measure">
-            <h2 className="display display-md reveal">Closer to the airport, closer to great taste.</h2>
-            <p className="lede mt-6 text-charcoal/75 reveal">
-              Shri Sagar Xpress sits on the airport corridor north of Bengaluru, where early flights, late landings and long drives all pass. It is a
-              pure-veg kitchen serving South Indian breakfasts, North Indian gravies, chaat, Chinese plates, juices and desserts from six in the morning
-              until just before midnight.
+            <h2 id="about-title" className="text-shine [--shine-a:#9a6a12] [--shine-b:#e8b84a] font-display font-extrabold tracking-tight leading-[1.05] pb-1 text-[clamp(2rem,1.3rem+2.6vw,3.5rem)]">
+              Pure veg, on your way to the airport.
+            </h2>
+            <p className="lede mt-5 text-charcoal/80">
+              Shri Sagar Xpress is on Airport Road, before the first airport toll. South Indian breakfasts, chaat, Chinese, North Indian, juices and
+              desserts. {business.hours.value.days}, {business.hours.value.display}.
             </p>
-            <p className="mt-5 text-charcoal/75 reveal">
-              The food is made in view: idli batter ladled by hand, dosas spread to order, gravies finished over a live flame. The ground floor runs a fast food menu at the counter; the first floor
-              has its own dine-in menu, with its own prices.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 reveal">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/menu" variant="dark" arrow>
                 See the Menu
               </Button>
@@ -43,86 +52,22 @@ export default function AboutPage() {
               </Button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4 reveal">
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden translate-y-8">
-              <Image src={images.chefDosaTawa.src} alt={images.chefDosaTawa.alt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
-            </div>
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden">
-              <Image src={images.idliSteamPlate.src} alt={images.idliSteamPlate.alt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
-            </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {floors.map(({ key, img }) => (
+              <article key={key} className="rounded-3xl bg-cream-deep overflow-hidden">
+                <div className="relative aspect-[4/3]">
+                  <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                </div>
+                <div className="p-5">
+                  <FloorChip floor={key} short />
+                  <h3 className="mt-3 font-display font-extrabold text-xl">{business.floors[key].service}</h3>
+                  <p className="mt-1 text-charcoal/75">{business.floors[key].line}</p>
+                </div>
+              </article>
+            ))}
           </div>
-        </Reveal>
-
-        <section className="bg-cream-deep" aria-labelledby="two-floors">
-          <Reveal className="container section">
-            <h2 id="two-floors" className="display display-lg max-w-[14ch] reveal">
-              Two floors. One restaurant.
-            </h2>
-            <p className="lede mt-6 text-charcoal/75 reveal">Choose the pace that suits your journey. Both are part of the same Shri Sagar Xpress, through the same door.</p>
-
-            <div className="mt-12 grid gap-8 lg:grid-cols-2">
-              <article className="reveal grid gap-5">
-                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden">
-                  <Image src={images.groundTeamCounter.src} alt={images.groundTeamCounter.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-                </div>
-                <FloorChip floor="ground" short />
-                <h3 className="display display-sm">{g.service}</h3>
-                <p className="text-charcoal/75">
-                  {g.line} Walk in, order at the counter, find a seat and eat. Built for travellers between flights, drivers on the highway and anyone who
-                  wants good food without the wait.
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="relative aspect-square rounded-2xl overflow-hidden">
-                    <Image src={images.groundCounterStaff.src} alt={images.groundCounterStaff.alt} fill sizes="25vw" className="object-cover" />
-                  </div>
-                  <div className="relative aspect-square rounded-2xl overflow-hidden">
-                    <Image src={images.groundWindowTable.src} alt={images.groundWindowTable.alt} fill sizes="25vw" className="object-cover" />
-                  </div>
-                </div>
-              </article>
-
-              <article className="reveal grid gap-5">
-                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden">
-                  <Image src={images.firstArches.src} alt={images.firstArches.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-                </div>
-                <FloorChip floor="first" short />
-                <h3 className="display display-sm">{f.service}</h3>
-                <p className="text-charcoal/75">
-                  {f.line} Upstairs is slower and softer: exposed brick, arched alcoves, chandeliers and a wall of plates. Families and groups settle in
-                  here for a longer meal.
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="relative aspect-square rounded-2xl overflow-hidden">
-                    <Image src={images.firstBoothsPlateWall.src} alt={images.firstBoothsPlateWall.alt} fill sizes="25vw" className="object-cover" />
-                  </div>
-                  <div className="relative aspect-square rounded-2xl overflow-hidden">
-                    <Image src={images.firstEvening.src} alt={images.firstEvening.alt} fill sizes="25vw" className="object-cover" />
-                  </div>
-                </div>
-              </article>
-            </div>
-          </Reveal>
         </section>
-
-        <Reveal className="container section grid gap-10 lg:grid-cols-[1fr_1.2fr] items-center">
-          <div className="relative aspect-[4/5] rounded-3xl overflow-hidden reveal">
-            <Image src={images.firstChefsPlateWall.src} alt={images.firstChefsPlateWall.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-          </div>
-          <div className="measure">
-            <h2 className="display display-md reveal">Warmth, served daily.</h2>
-            <p className="lede mt-6 text-charcoal/75 reveal">
-              A team of chefs and servers who like feeding people well. Guests on Google mention quick service, kid-friendly plates and a late kitchen
-              that still turns out idli after midnight flights land.
-            </p>
-            <p className="mt-5 text-charcoal/75 reveal">
-              {business.hours.value.days}, {business.hours.value.display}. Call us on{" "}
-              <a href={telHref} className="font-semibold underline-offset-4 hover:underline">
-                {business.phone.value.display}
-              </a>
-              .
-            </p>
-          </div>
-        </Reveal>
       </div>
     </>
   );
