@@ -134,7 +134,7 @@ export const business = {
     separateMenus: true,
   },
 
-  siteUrl: "https://shrisagarxpress.example", // TODO(owner): replace with the live domain before deploy.
+  siteUrl: "https://shri-sagar-xpress.netlify.app", // Netlify address, live 2026-11-29. TODO(owner): switch to the custom domain once bought.
 } as const;
 
 export const floorDescriptor = `${business.floors.ground.name}: Self-Service | ${business.floors.first.name}: Dine-In`;
