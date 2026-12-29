@@ -20,7 +20,7 @@ export function JsonLd() {
       "Pure-veg restaurant near Kempegowda International Airport, Bengaluru, with fast food and self-service on the ground floor and a dine-in restaurant on the first floor.",
     telephone: business.phone.value.e164,
     servesCuisine: business.cuisines.value,
-    priceRange: "₹₹",
+    priceRange: "₹200–1,000", // per person, as on the Google Business Profile (checked 2026-12-29)
     address: {
       "@type": "PostalAddress",
       addressLocality: a.locality,

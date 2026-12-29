@@ -58,6 +58,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const NETLIFY_BADGE_FIX = `(function(){var o=new MutationObserver(function(){var s=document.querySelectorAll('body>script[src^="/.netlify/"]');for(var i=0;i<s.length;i++)document.head.appendChild(s[i]);});o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){o.takeRecords();var s=document.querySelectorAll('body>script[src^="/.netlify/"]');for(var i=0;i<s.length;i++)document.head.appendChild(s[i]);o.disconnect();});})();`;
+
 export const viewport: Viewport = {
   themeColor: "#171715",
   width: "device-width",
@@ -70,6 +72,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Sets html[data-hero] (time of day in India) before paint; see src/lib/heroScenes.ts. */}
         <script dangerouslySetInnerHTML={{ __html: heroSceneScript() }} />
+        {/* Netlify's free plan appends its badge script after </html>, so the browser puts it at the end of
+            <body>. React then sees a node it did not render and rebuilds the whole page (error #418).
+            Moving that one script into <head> as it arrives keeps <body> exactly as React rendered it. */}
+        <script dangerouslySetInnerHTML={{ __html: NETLIFY_BADGE_FIX }} />
       </head>
       <body className="min-h-full flex flex-col">
         <a

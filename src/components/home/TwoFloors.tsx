@@ -253,7 +253,7 @@ function FloorLayer({ f }: { f: (typeof floors)[number] }) {
 function Pic({ img, className = "", sizes }: { img: ImageAsset; className?: string; sizes: string }) {
   return (
     <div className={`fl-pic relative min-h-0 rounded-2xl overflow-hidden bg-charcoal-soft shadow-[0_14px_30px_-12px_rgba(0,0,0,0.6)] ${className}`}>
-      <Image src={img.src} alt={img.alt} fill sizes={sizes} loading="eager" className="object-cover" />
+      <Image src={img.src} alt={img.alt} fill sizes={sizes} className="object-cover" />
     </div>
   );
 }

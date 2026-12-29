@@ -281,7 +281,6 @@ export function ThroughTheDay() {
                       alt={d.img.alt}
                       fill
                       sizes="(min-width: 1024px) 40vw, 80vw"
-                      loading="eager"
                       className="object-cover"
                       style={{ objectPosition: d.pos ?? "50% 50%" }}
                     />

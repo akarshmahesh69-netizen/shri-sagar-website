@@ -149,7 +149,7 @@ export function FloorFavourites() {
                         src={t.src}
                         alt={`${d.name}, on our table. ${t.alt}`}
                         fill
-                        quality={88}
+                        quality={85}
                         sizes="(min-width:1024px) 1448px, 1080px"
                         className="object-cover"
                       />
