@@ -9,7 +9,6 @@ import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { ShineOnScreen } from "@/components/layout/ShineOnScreen";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { business } from "@/data/business";
-import { heroSceneScript } from "@/lib/heroScenes";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -75,8 +74,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${bricolage.variable} ${manrope.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        {/* Sets html[data-hero] (time of day in India) before paint; see src/lib/heroScenes.ts. */}
-        <script dangerouslySetInnerHTML={{ __html: heroSceneScript() }} />
         {/* Netlify's free plan appends its badge script after </html>, so the browser puts it at the end of
             <body>. React then sees a node it did not render and rebuilds the whole page (error #418).
             Moving that one script into <head> as it arrives keeps <body> exactly as React rendered it. */}
