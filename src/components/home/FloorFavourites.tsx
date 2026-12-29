@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { favourites, tables, TABLE_W, TABLE_H, type Pick } from "@/data/favourites";
 import { business } from "@/data/business";
 import { gsap, useGSAP, MQ, ScrollTrigger, useAfterLoad } from "@/lib/gsap";
+import { useNearScreen } from "@/lib/afterLoad";
 
 type FloorKey = "ground" | "first";
 
@@ -35,6 +36,8 @@ const HOLD = 0.45;
 export function FloorFavourites() {
   const root = useRef<HTMLElement>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
+  // The table photos are full-size originals (about 680 KB for the four): fetch them only when close.
+  const near = useNearScreen(root);
   const [active, setActive] = useState(0);
   const floor: FloorKey = active < FIRST_AT ? "ground" : "first";
 
@@ -147,7 +150,7 @@ export function FloorFavourites() {
                 <li key={d.name} className="fav-panel shrink-0 snap-start flex flex-col justify-center lg:justify-start pb-16 lg:pb-0">
                   <div className="relative shrink-0 aspect-[4/3] w-[86vw] sm:w-[70vw] lg:w-[min(64vw,calc((100svh-72px-12.5rem)*4/3))] rounded-3xl overflow-hidden bg-charcoal shadow-[0_24px_50px_-28px_rgba(40,25,10,0.6)]">
                     <div className="fav-shot absolute inset-0" data-s={z.s} style={{ transform: `scale(${z.s})`, transformOrigin: z.origin }}>
-                      <Image
+                      {near && <Image
                         src={t.src}
                         alt={`${d.name}, on our table. ${t.alt}`}
                         fill
@@ -156,7 +159,7 @@ export function FloorFavourites() {
                         unoptimized
                         sizes="(min-width:1024px) 64vw, 86vw"
                         className="object-cover"
-                      />
+                      />}
                     </div>
                   </div>
                   <div className={`mt-3 lg:mt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4 gap-y-0.5 transition-opacity duration-500 ${on ? "opacity-100" : "opacity-60"}`}>

@@ -1,6 +1,7 @@
 import { business, telHref } from "@/data/business";
 import { Button } from "@/components/ui/Button";
 import { OpenStatus } from "@/components/layout/BrandMark";
+import { LazyMap } from "@/components/home/LazyMap";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -93,14 +94,7 @@ export function Visit() {
         </div>
 
         <div className="relative rounded-3xl overflow-hidden bg-charcoal/5 aspect-[4/3] lg:aspect-auto lg:h-[min(72svh,640px)] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
-          <iframe
-            title="Map showing Shri Sagar Xpress on Airport Road"
-            src={business.links.mapEmbed}
-            className="absolute inset-0 w-full h-full border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+          <LazyMap title="Map showing Shri Sagar Xpress on Airport Road" src={business.links.mapEmbed} />
         </div>
       </div>
     </section>

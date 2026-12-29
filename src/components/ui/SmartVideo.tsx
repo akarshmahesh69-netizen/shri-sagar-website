@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type VideoHTMLAttributes } from "react";
 import type { VideoAsset } from "@/data/media";
+import { useNearScreen } from "@/lib/afterLoad";
 
 interface Props extends Omit<VideoHTMLAttributes<HTMLVideoElement>, "src" | "poster"> {
   video: VideoAsset;
@@ -34,6 +35,8 @@ const fullyBuffered = (el: HTMLVideoElement) =>
 export function SmartVideo({ video, mobile, lazy = true, className = "", ...rest }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(!lazy);
+  // A poster downloads at once wherever the video is on the page; for lazy videos, wait until close.
+  const near = useNearScreen(ref);
 
   // Watch visibility: activate after a short dwell, pause (and cancel unfinished downloads) on leave.
   useEffect(() => {
@@ -75,7 +78,7 @@ export function SmartVideo({ video, mobile, lazy = true, className = "", ...rest
     <video
       ref={ref}
       className={className}
-      poster={video.poster}
+      poster={!lazy || near ? video.poster : undefined}
       muted
       loop
       playsInline

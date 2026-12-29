@@ -15,7 +15,9 @@ import { business } from "@/data/business";
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+  // Only the optical-size axis is used (globals.css sets "wdth" 100, the default); the width axis
+  // made the font file about twice as big.
+  axes: ["opsz"],
   display: "swap",
 });
 
