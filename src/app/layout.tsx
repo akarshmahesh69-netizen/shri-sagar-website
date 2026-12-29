@@ -72,6 +72,9 @@ export const viewport: Viewport = {
   themeColor: "#171715",
   width: "device-width",
   initialScale: 1,
+  // Lets env(safe-area-inset-bottom) report the iPhone home-indicator strip, so the bottom
+  // action bar sits above it instead of in the edge zone where Safari takes the first tap.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

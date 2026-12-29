@@ -9,7 +9,7 @@ const Icon = ({ d }: { d: string }) => (
 
 /** Persistent bottom conversion bar on small screens: Menu | Call | Directions. */
 export function MobileBar() {
-  const item = "flex flex-1 flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold min-h-[var(--bottom-bar-h)]";
+  const item = "touch-manipulation select-none flex flex-1 flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold min-h-[var(--bottom-bar-h)]";
   return (
     <nav
       aria-label="Quick actions"
