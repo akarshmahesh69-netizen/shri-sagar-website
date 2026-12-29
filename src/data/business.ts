@@ -134,7 +134,7 @@ export const business = {
     separateMenus: true,
   },
 
-  siteUrl: "https://shrisagarxpress.com", // Custom domain (Hostinger, hosted on Vercel), 2026-12-29. www redirects here.
+  siteUrl: "https://www.shrisagarxpress.com", // Custom domain (Hostinger, hosted on Vercel), 2026-12-29. Vercel redirects shrisagarxpress.com to www.
 } as const;
 
 export const floorDescriptor = `${business.floors.ground.name}: Self-Service | ${business.floors.first.name}: Dine-In`;
