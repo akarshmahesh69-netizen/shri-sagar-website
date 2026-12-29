@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { gsap, useGSAP, MQ, ScrollTrigger } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, ScrollTrigger, useAfterLoad } from "@/lib/gsap";
 import { business } from "@/data/business";
 import { dayparts } from "@/lib/dayparts";
 import { useDaypart } from "@/lib/useDaypart";
@@ -40,8 +40,10 @@ export function ThroughTheDay() {
   const ref = useRef<HTMLElement>(null);
   const now = useDaypart();
 
+  const ready = useAfterLoad();
   useGSAP(
     () => {
+      if (!ready) return;
       const root = ref.current!;
       const stage = root.querySelector<HTMLElement>(".day-stage")!;
       const track = root.querySelector<HTMLElement>(".day-track")!;
@@ -81,7 +83,13 @@ export function ThroughTheDay() {
       };
       fit();
       let raf = 0;
+      // Re-measure only when the stage really changes size: the observer also fires once on
+      // start, and a full ScrollTrigger refresh then would measure the whole page for nothing.
+      let size = `${stage.clientWidth}x${stage.clientHeight}`;
       const ro = new ResizeObserver(() => {
+        const now = `${stage.clientWidth}x${stage.clientHeight}`;
+        if (now === size) return;
+        size = now;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => {
           fit();
@@ -192,7 +200,7 @@ export function ThroughTheDay() {
         mm.revert();
       };
     },
-    { scope: ref },
+    { scope: ref, dependencies: [ready] },
   );
 
   return (

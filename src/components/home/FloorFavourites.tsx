@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { favourites, tables, TABLE_W, TABLE_H, type Pick } from "@/data/favourites";
 import { business } from "@/data/business";
-import { gsap, useGSAP, MQ, ScrollTrigger } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, ScrollTrigger, useAfterLoad } from "@/lib/gsap";
 
 type FloorKey = "ground" | "first";
 
@@ -38,8 +38,10 @@ export function FloorFavourites() {
   const [active, setActive] = useState(0);
   const floor: FloorKey = active < FIRST_AT ? "ground" : "first";
 
+  const ready = useAfterLoad();
   useGSAP(
     () => {
+      if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(`${MQ.desktop}, ${MQ.mobile}`, () => {
         const wrap = root.current!.querySelector<HTMLElement>(".fav-wrap")!;
@@ -90,7 +92,7 @@ export function FloorFavourites() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   // Jump to a floor: its first dish's resting point on the timeline.
@@ -149,8 +151,10 @@ export function FloorFavourites() {
                         src={t.src}
                         alt={`${d.name}, on our table. ${t.alt}`}
                         fill
-                        quality={85}
-                        sizes="(min-width:1024px) 1448px, 1080px"
+                        // Each dish is a zoomed-in crop of the table photo, so serve the original file
+                        // untouched (no smaller copy, no re-compression); a resized copy looks soft once zoomed.
+                        unoptimized
+                        sizes="(min-width:1024px) 64vw, 86vw"
                         className="object-cover"
                       />
                     </div>

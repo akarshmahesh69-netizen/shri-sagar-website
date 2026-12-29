@@ -2,7 +2,7 @@
 
 import Image, { getImageProps } from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
-import { gsap, useGSAP, MQ, ScrollTrigger } from "@/lib/gsap";
+import { gsap, useGSAP, MQ, ScrollTrigger, useAfterLoad } from "@/lib/gsap";
 import { business } from "@/data/business";
 import { images, videos, type ImageAsset, type VideoAsset } from "@/data/media";
 import { Button } from "@/components/ui/Button";
@@ -73,8 +73,10 @@ export function TwoFloors() {
   const stRef = useRef<ScrollTrigger | null>(null);
   const [floor, setFloor] = useState<FloorKey | null>(null);
 
+  const ready = useAfterLoad();
   useGSAP(
     () => {
+      if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(`${MQ.desktop}, ${MQ.mobile}`, () => {
         const o = window.matchMedia("(min-aspect-ratio: 1/1)").matches ? ORIGIN.landscape : ORIGIN.portrait;
@@ -118,7 +120,7 @@ export function TwoFloors() {
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    { scope: ref, dependencies: [ready] },
   );
 
   const goTo = (k: FloorKey) => {

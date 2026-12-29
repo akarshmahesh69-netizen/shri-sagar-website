@@ -7,6 +7,8 @@ import { MobileBar } from "@/components/layout/MobileBar";
 import { PageRail } from "@/components/layout/PageRail";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { ShineOnScreen } from "@/components/layout/ShineOnScreen";
+import { WarmPages } from "@/components/layout/WarmPages";
+import { images } from "@/data/media";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { business } from "@/data/business";
 
@@ -95,6 +97,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PageRail />
         <ScrollTopButton />
         <ShineOnScreen />
+        <WarmPages
+          photos={{
+            "/menu": images.dosaCrisp.src,
+            "/gallery": images.firstArches.src,
+            "/about": images.frontLandscape.src,
+            "/contact": images.frontEveningLandscape.src,
+          }}
+        />
         <JsonLd />
       </body>
     </html>

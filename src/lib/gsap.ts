@@ -49,3 +49,4 @@ export const MQ = {
 } as const;
 
 export { gsap, ScrollTrigger, useGSAP };
+export { useAfterLoad } from "./afterLoad";
