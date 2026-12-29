@@ -63,7 +63,8 @@ const ORIGIN = {
 /** Scroll progress at which each floor is fully shown (used by the lift buttons). */
 const STOP: Record<FloorKey, number> = { first: 0.42, ground: 0.9 };
 
-const common = { alt: images.frontLandscape.alt, fill: true, sizes: "100vw" } as const;
+// Low priority: this photo is further down the page and must not compete with the hero photo.
+const common = { alt: images.frontLandscape.alt, fill: true, sizes: "100vw", fetchPriority: "low" } as const;
 const { props: desk } = getImageProps({ ...common, src: images.frontLandscape.src });
 const { props: phone } = getImageProps({ ...common, src: images.frontPortrait.src });
 

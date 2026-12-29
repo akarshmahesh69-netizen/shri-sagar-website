@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBar } from "@/components/layout/MobileBar";
 import { PageRail } from "@/components/layout/PageRail";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+import { ShineOnScreen } from "@/components/layout/ShineOnScreen";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { business } from "@/data/business";
 import { heroSceneScript } from "@/lib/heroScenes";
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MobileBar />
         <PageRail />
         <ScrollTopButton />
+        <ShineOnScreen />
         <JsonLd />
       </body>
     </html>
