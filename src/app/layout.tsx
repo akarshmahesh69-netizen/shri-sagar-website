@@ -58,7 +58,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const NETLIFY_BADGE_FIX = `(function(){var o=new MutationObserver(function(){var s=document.querySelectorAll('body>script[src^="/.netlify/"]');for(var i=0;i<s.length;i++)document.head.appendChild(s[i]);});o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){o.takeRecords();var s=document.querySelectorAll('body>script[src^="/.netlify/"]');for(var i=0;i<s.length;i++)document.head.appendChild(s[i]);o.disconnect();});})();`;
+// 0) removes the comment (and line break) Netlify inserts into <head>: React cannot match it and errors;
+// 1) moves Netlify's badge script from the end of <body> into <head>;
+// 2) holds back the badge frame that script adds to <body> until the page has loaded and React is done,
+//    then adds it as normal. Only elements with Netlify's own frame ids are affected.
+const NETLIFY_BADGE_FIX = `(function(){for(var n=document.head.firstChild;n;){var x=n.nextSibling;if(n.nodeType===8||(n.nodeType===3&&!n.data.trim()))n.remove();n=x;}var move=function(){var b=document.body,s=document.querySelectorAll('body>script[src^="/.netlify/"]');for(var i=0;i<s.length;i++){var t=s[i].nextSibling;document.head.appendChild(s[i]);if(t&&t.nodeType===3&&!t.data.trim())t.remove();}if(s.length)moved=true;if(moved&&b&&b.lastChild&&b.lastChild.nodeType===3&&!b.lastChild.data.trim())b.lastChild.remove();},moved=false;var o=new MutationObserver(move);o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){move();o.disconnect();});var add=Node.prototype.appendChild,held=[],ready=false;Node.prototype.appendChild=function(n){if(!ready&&this===document.body&&n&&/^nl-(badge|hud)-frame$/.test(n.id||"")){held.push(n);return n;}return add.call(this,n);};addEventListener("load",function(){setTimeout(function(){ready=true;Node.prototype.appendChild=add;for(var i=0;i<held.length;i++)document.body.appendChild(held[i]);},1500);});})();`;
 
 export const viewport: Viewport = {
   themeColor: "#171715",
