@@ -63,7 +63,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container pb-8 flex flex-wrap items-center justify-between gap-4 text-xs text-cream/50">
-        <p>© {business.name}. Pure-veg restaurant near Bengaluru International Airport.</p>
+        <p>© {business.name}. Pure-veg restaurant near Bengaluru International Airport. <Link href="/privacy" className="underline hover:text-yellow">Privacy</Link></p>
         <BackToTop />
       </div>
     </footer>

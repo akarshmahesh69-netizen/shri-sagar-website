@@ -10,6 +10,7 @@ import { ShineOnScreen } from "@/components/layout/ShineOnScreen";
 import { WarmPages } from "@/components/layout/WarmPages";
 import { images } from "@/data/media";
 import { JsonLd } from "@/components/layout/JsonLd";
+import { Analytics } from "@/components/layout/Analytics";
 import { business } from "@/data/business";
 
 const bricolage = Bricolage_Grotesque({
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MobileBar />
         <PageRail />
         <ScrollTopButton />
+        <Analytics />
         <ShineOnScreen />
         <WarmPages
           photos={{
